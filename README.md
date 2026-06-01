@@ -1,6 +1,3 @@
-# Final-SE
-EXAMEN FINAL SISTEMAS EMBEBIDOS
-
 
 
 // 3.a 
@@ -56,6 +53,30 @@ esp_err_t mcp4132_write_register(uint8_t address, uint16_t value)
 
 
 //3.c
+ int16_t mcp4132_read_register(uint8_t address)
+{
+    uint8_t tx_buf[2];
+    uint8_t rx_buf[2];
 
+    
+    tx_buf[0] = ((address & 0x0F) << 4) | (0x03 << 2);
+    tx_buf[1] = 0x00;   
 
+    spi_transaction_t t = {
+        .length    = 16,
+        .tx_buffer = tx_buf,
+        .rx_buffer = rx_buf,
+    };
 
+    esp_err_t err = spi_device_transmit(mcp4132_handle, &t);
+
+    if (err != ESP_OK) {
+        return -1;
+    }
+
+   
+    uint16_t d8   = (uint16_t)(rx_buf[0] & 0x01) << 8;
+    uint16_t d7d0 = (uint16_t)(rx_buf[1]);
+
+    return (int16_t)(d8 | d7d0);
+}
